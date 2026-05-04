@@ -1,0 +1,93 @@
+/* ─── AI Bar ─────────────────────────────────────────────────────────────── */
+
+#ai-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 12px 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(20, 20, 20, 0.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: #ccc;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#ai-bar.hidden { display: none; }
+
+/* ─── Live Price Pill (inside AI bar, left anchor) ───────────────────────── */
+
+.live-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 6px;
+  background: rgba(0, 150, 255, 0.1);
+  color: #aaa;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.live-price-pill.live-active {
+  color: #00cfff;
+  background: rgba(0, 150, 255, 0.12);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #555;
+  flex-shrink: 0;
+}
+
+.live-price-pill.live-active .live-dot {
+  background: #00cfff;
+  box-shadow: 0 0 5px #00cfff;
+  animation: live-pulse 1.5s ease-in-out infinite;
+}
+
+.live-tag {
+  font-size: 9px;
+  opacity: 0.6;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ─── Separator ──────────────────────────────────────────────────────────── */
+
+.bar-sep {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ─── Model badges ───────────────────────────────────────────────────────── */
+
+.m1, .m2 { font-weight: 600; }
+
+/* ─── Decision ───────────────────────────────────────────────────────────── */
+
+.decision {
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.decision.buy  { background: rgba(0,255,136,0.18); color: #00ff88; }
+.decision.skip { background: rgba(255,180,0,0.18);  color: #ffb400; }
+
+/* ─── Entry ──────────────────────────────────────────────────────────────── */
+
+.entry { font-size: 12px; color: #aaa; }

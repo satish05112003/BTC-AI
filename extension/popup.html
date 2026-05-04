@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & root ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 360px;
+      min-height: 420px;
+      background: #080c12;
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    #app-root {
+      display: flex;
+      flex-direction: column;
+      width: 360px;
+      min-height: 420px;
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       LOGIN SCREEN
+    ════════════════════════════════════════════════════════════ */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 420px;
+      padding: 28px 24px 24px;
+      background: #080c12;
+    }
+    #login-screen.hidden { display: none; }
+
+    /* glow orb behind card */
+    .login-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
+      pointer-events: none;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+    }
+
+    .login-card {
+      position: relative;
+      width: 100%;
+      background: rgba(15, 17, 26, 0.9);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 20px;
+      padding: 32px 24px 26px;
+      box-shadow:
+        0 0 0 1px rgba(99,102,241,0.08),
+        0 8px 40px rgba(0,0,0,0.6),
+        0 0 60px rgba(99,102,241,0.06);
+    }
+
+    /* ── Login header ── */
+    .login-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .login-badge img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+    .login-main-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #818cf8, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .login-tagline {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Key input ── */
+    .field-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: rgba(99,102,241,0.7);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .login-input-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    #key-input {
+      width: 100%;
+      padding: 13px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    #key-input::placeholder {
+      color: rgba(255,255,255,0.18);
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+    #key-input:focus {
+      border-color: rgba(99,102,241,0.6);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 0 20px rgba(99,102,241,0.08);
+    }
+    #key-input.error {
+      border-color: rgba(239,68,68,0.6);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.10);
+    }
+
+    /* ── Login button ── */
+    #btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #3b82f6 100%);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+    }
+    #btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(99,102,241,0.5);
+    }
+    #btn-login:active { transform: translateY(0); }
+    #btn-login:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ── Error message ── */
+    #login-error {
+      margin-top: 12px;
+      min-height: 18px;
+      font-size: 12px;
+      color: #f87171;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    #login-error.visible { opacity: 1; }
+
+    /* ── Divider decoration ── */
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 0;
+    }
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+    .login-divider span {
+      font-size: 10px;
+      color: rgba(255,255,255,0.2);
+      white-space: nowrap;
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       MAIN APP
+    ════════════════════════════════════════════════════════════ */
+    #main-app { display: none; flex-direction: column; width: 100%; }
+    #main-app.visible { display: flex; }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(12, 15, 22, 0.97);
+      border-radius: 0;
+      padding: 14px 14px 12px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .title-group { display: flex; align-items: center; gap: 8px; }
+    .logo { width: 22px; height: 22px; border-radius: 6px; }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #818cf8, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+
+    #btn-logout {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: rgba(239,68,68,0.7);
+      font-size: 10px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+    }
+    #btn-logout:hover {
+      background: rgba(239,68,68,0.16);
+      border-color: rgba(239,68,68,0.5);
+      color: #f87171;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00ff88;
+      flex-shrink: 0;
+    }
+
+    /* ── Signal box ── */
+    .signal-box {
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255,180,0,0.06);
+      border: 1px solid rgba(255,180,0,0.18);
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+    .signal-action { font-size: 20px; font-weight: 700; margin-bottom: 4px; letter-spacing: 1px; }
+    .signal-entry { font-size: 11px; opacity: 0.6; font-weight: 400; }
+
+    /* ── Cards ── */
+    .card {
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: box-shadow 0.3s ease;
+    }
+    .card:hover { box-shadow: 0 0 14px rgba(99,102,241,0.12); }
+    .card h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .auc-value { font-size: 11px; }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: rgba(255,255,255,0.75);
+    }
+    .bar {
+      height: 5px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #60a5fa);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* ── Toggle ── */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 10px;
+    }
+    .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.12);
+      transition: .3s;
+      border-radius: 18px;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 12px; width: 12px;
+      left: 3px; bottom: 3px;
+      background: #fff;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background: #6366f1; }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      color: #fff;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      margin-bottom: 8px;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 12px rgba(99,102,241,0.25);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(99,102,241,0.4);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.65);
+      box-shadow: none;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.10);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ── Status ── */
+    .status {
+      text-align: center;
+      color: #00ff88;
+      font-size: 11px;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+<div id="app-root">
+
+  <!-- ══ LOGIN SCREEN ════════════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-glow"></div>
+    <div class="login-card">
+
+      <div class="login-badge">
+        <img src="icon.png" alt="Logo">
+        <span class="login-main-title">BTC AI ACCESS</span>
+      </div>
+      <div class="login-tagline">Enter your key to unlock predictions</div>
+
+      <label class="field-label" for="key-input">ACCESS KEY</label>
+      <div class="login-input-wrap">
+        <input
+          id="key-input"
+          type="text"
+          placeholder="BTC-XXXXXXXXXX"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="14"
+        >
+      </div>
+
+      <button id="btn-login">Unlock Access</button>
+      <div id="login-error"></div>
+
+      <div class="login-divider"><span>secured · device-bound · encrypted</span></div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN APP ════════════════════════════════════════════════ -->
+  <div id="main-app">
+    <div class="container">
+
+      <div class="header">
+        <div class="title-group">
+          <img src="icon.png" class="logo" alt="Logo">
+          <span class="title">BTC PREDICTOR</span>
+        </div>
+        <div class="header-right">
+          <button id="btn-logout">Logout</button>
+          <div class="live-dot" id="live-indicator"></div>
+        </div>
+      </div>
+
+      <div class="signal-box" id="signal-box">
+        <div class="signal-action" id="last-action">--</div>
+        <div class="signal-entry" id="last-entry">Best Entry: $--</div>
+        <div class="signal-entry" id="live-price" style="opacity:0.45;font-size:10px;margin-top:3px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span id="m1-name">M1 (OLD)</span>
+          <span class="auc-value" id="m1-auc"></span>
+        </h3>
+        <div class="stat"><span>Win Rate:</span><span id="m1-win">--%</span></div>
+        <div class="stat"><span>Today:</span><span id="m1-today">--%</span></div>
+        <div class="bar"><div class="fill" id="m1-bar"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span id="m2-name">M2 (NEW)</span>
+          <span class="auc-value" id="m2-auc"></span>
+        </h3>
+        <div class="stat"><span>Win Rate:</span><span id="m2-win">--%</span></div>
+        <div class="stat"><span>Today:</span><span id="m2-today">--%</span></div>
+        <div class="bar"><div class="fill" id="m2-bar"></div></div>
+      </div>
+
+      <!-- Debug Panel -->
+      <div class="card" id="debug-panel" style="font-family:monospace; font-size:10px; color:rgba(255,255,255,0.4); line-height:1.4;">
+        <div style="margin-bottom:4px; font-weight:bold; color:rgba(99,102,241,0.8);">DEBUG INFO</div>
+        <div>Last Signal: <span id="debug-last-sig">--</span></div>
+        <div>Current Candle: <span id="debug-candle">--</span></div>
+        <div>Next Predict in: <span id="debug-next">--</span></div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Overlay Widget</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-overlay" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn" id="btn-refresh">Refresh Stats</button>
+      <button class="btn btn-secondary" id="btn-chart">Open Chart</button>
+
+      <div class="status" id="status-text">Status: RUNNING</div>
+    </div>
+  </div>
+
+</div><!-- /#app-root -->
+<script src="popup.js"></script>
+</body>
+</html>

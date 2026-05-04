@@ -1,0 +1,60 @@
+services:
+  # ── Main REST API (Render "web" service — gets a public URL) ──────────────
+  - type: web
+    name: btc-api-server
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python api_server.py
+    envVars:
+      - key: PORT
+        value: 10000          # Render will override this with the real assigned port
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false           # Set this secret in the Render dashboard
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: NEW_TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: NEW_TELEGRAM_CHAT_ID
+        sync: false
+      - key: BINANCE_API_KEY
+        sync: false
+      - key: BINANCE_SECRET
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+
+  # ── Data fetcher (background worker — no public port needed) ─────────────
+  - type: worker
+    name: btc-data-fetcher
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_data_fetcher.py
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+
+  # ── Old model prediction worker ──────────────────────────────────────────
+  - type: worker
+    name: btc-old-model
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_old_model.py
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+
+  # ── New model prediction worker ──────────────────────────────────────────
+  - type: worker
+    name: btc-new-model
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_new_model.py
+    envVars:
+      - key: NEW_TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: NEW_TELEGRAM_CHAT_ID
+        sync: false

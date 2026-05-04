@@ -1,0 +1,13 @@
+logs/
+*.csv
+models/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+models_v2/
+data/
+datasets/
+keys.json
+pd.Timedelta*
+venv/
